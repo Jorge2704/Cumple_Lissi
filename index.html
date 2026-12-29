@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz Cumpleaños, mi amada Lissi!</title>
+  <!-- Google Fonts corregidos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Librerías externas corregidas (Confetti y html2canvas) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --card-bg: rgba(15, 23, 42, 0.88);
+      --gold: #eab308;
+      --gold-light: #fde047;
+      --gold-dim: rgba(234, 179, 8, 0.25);
+      --cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #111c33 0%, var(--bg-dark) 75%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px 40px;
+      position: relative;
+    }
+
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #131f3a 0%, #050811 100%);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #envelope-screen.opened {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .envelope-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(145deg, #0f172a, #090e1a);
+      border: 2px solid var(--gold);
+      border-radius: 24px;
+      padding: 40px 24px;
+      box-shadow: 0 0 45px rgba(234, 179, 8, 0.25), inset 0 0 20px rgba(234, 179, 8, 0.1);
+    }
+
+    .wax-seal {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 25px rgba(234, 179, 8, 0.5);
+      animation: pulseGlow 2s infinite;
+      overflow: hidden;
+      border: 2px solid var(--gold-light);
+    }
+
+    .wax-seal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .music-control {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(5, 8, 17, 0.92);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 8px 10px 8px 12px;
+      color: var(--gold-light);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .music-control span {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .music-control button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #eab308, #f59e0b);
+      color: #050811;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(234, 179, 8, 0.5); }
+      50% { transform: scale(1.07); box-shadow: 0 0 38px rgba(253, 224, 71, 0.85); }
+    }
+
+    .envelope-title {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .envelope-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .btn-open {
+      background: linear-gradient(135deg, #eab308, #f59e0b);
+      color: #050811;
+      border: none;
+      padding: 15px 28px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 10px 25px rgba(234, 179, 8, 0.4);
+      width: 100%;
+    }
+
+    #main-content {
+      display: none;
+      flex-direction: column;
+      gap: 22px;
+      animation: fadeUp 1s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(25px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-dim);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .medallion-wrapper {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .medallion-frame {
+      width: 240px;
+      height: 240px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      padding: 5px;
+      background: linear-gradient(135deg, var(--gold-light), #b45309);
+      box-shadow: 0 0 30px rgba(234, 179, 8, 0.35);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .medallion-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #0f172a;
+    }
+
+    .script-heading {
+      font-family: 'Great Vibes', cursive;
+      font-size: 38px;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .sub-dedication {
+      text-align: center;
+      font-size: 13px;
+      color: var(--cyan);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 18px;
+    }
+
+    .letter-body p {
+      font-size: 15px;
+      line-height: 1.75;
+      color: #e2e8f0;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .letter-body strong {
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .letter-sign {
+      margin-top: 22px;
+      text-align: right;
+      font-family: 'Great Vibes', cursive;
+      font-size: 30px;
+      color: var(--gold-light);
+    }
+
+    .couple-photo-box {
+      margin-top: 20px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: #0b1120;
+    }
+
+    .couple-photo-box img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .photo-caption {
+      background: rgba(5, 8, 17, 0.92);
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--gold-light);
+      font-style: italic;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      color: var(--gold-light);
+      text-align: center;
+      margin-bottom: 14px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .timer-box {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid rgba(234, 179, 8, 0.3);
+      border-radius: 12px;
+      padding: 10px 2px;
+    }
+
+    .timer-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold-light);
+      display: block;
+    }
+
+    .timer-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .oracle-display {
+      min-height: 95px;
+      background: rgba(7, 11, 20, 0.75);
+      border-left: 3px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 14px;
+      font-style: italic;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: rgba(234, 179, 8, 0.15);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-wa {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quiz-question {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #f8fafc;
+      text-align: center;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .quiz-opt {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    #vip-voucher {
+      display: none;
+      margin-top: 16px;
+      background: linear-gradient(145deg, #161412 0%, #090d16 55%, #161412 100%);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 12px 35px rgba(234, 179, 8, 0.25), inset 0 0 24px rgba(234, 179, 8, 0.08);
+    }
+
+    .voucher-inner {
+      border: 1px dashed rgba(253, 224, 71, 0.55);
+      border-radius: 12px;
+      padding: 26px 18px 22px;
+      position: relative;
+    }
+
+    .voucher-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--gold-light);
+      opacity: 0.85;
+    }
+    .vc-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 4px; }
+    .vc-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 4px; }
+    .vc-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 4px; }
+    .vc-br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 4px; }
+
+    .voucher-seal {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #b45309);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45);
+    }
+
+    .voucher-family-photo {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      width: 58px;
+      height: 58px;
+      border: 2px solid var(--gold-light);
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(234, 179, 8, 0.35);
+    }
+
+    .voucher-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #eab308, #facc15);
+      color: #050811;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 20px;
+      letter-spacing: 1.2px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .voucher-subtitle {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .voucher-name {
+      font-family: 'Great Vibes', cursive;
+      font-size: 36px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+      text-shadow: 0 2px 12px rgba(234, 179, 8, 0.35);
+    }
+
+    .voucher-desc {
+      font-size: 13.5px;
+      color: #e2e8f0;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .voucher-divider {
+      width: 60%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 14px auto;
+    }
+
+    .voucher-meta {
+      font-size: 11px;
+      color: #eab308;
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .voucher-signature-line {
+      width: 65%;
+      height: 1px;
+      background: rgba(234, 179, 8, 0.45);
+      margin: 10px auto 6px;
+    }
+
+    .voucher-signature-j {
+      display: block;
+      height: 48px;
+      margin: -10px auto -2px;
+      font-family: 'Great Vibes', cursive;
+      font-size: 58px;
+      line-height: 48px;
+      color: var(--gold-light);
+      transform: rotate(-8deg);
+      text-shadow: 0 2px 10px rgba(234, 179, 8, 0.35);
+    }
+
+    .voucher-whatsapp {
+      color: var(--gold-light);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .voucher-edition {
+      font-size: 10px;
+      color: #94a3b8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .footer-brand {
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+      padding: 12px 0 4px;
+      letter-spacing: 0.6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- PANTALLA DE ENTRADA: SOBRE DORADO EXPLOSIVO -->
+  <div id="envelope-screen">
+    <div class="envelope-card">
+      <div class="wax-seal">
+        <img src="logo.jpeg" alt="Logo JD Creative Lab">
+      </div>
+      <div class="envelope-title">PARA ELIZABETH ALEJANDRA</div>
+      <p class="envelope-subtitle">Un regalo hecho con el alma para celebrar tu vida y nuestra historia juntos.</p>
+      <button class="btn-open" onclick="openSurprise()">✨ TOCA PARA ABRIR TU CARTA ✨</button>
+    </div>
+  </div>
+
+  <div class="music-control" id="music-control" aria-label="Control de música">
+    <span id="music-status">Música ON</span>
+    <button id="music-toggle" type="button" onclick="toggleMusic()" aria-label="Apagar música" aria-pressed="true">🔊</button>
+  </div>
+  <audio id="birthday-music" preload="metadata">
+    <source src="bendita la luz.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div class="app-container">
+    <div id="main-content">
+
+      <!-- TARJETA DE CARTA + IMÁGENES -->
+      <div class="glass-card">
+        <div class="medallion-wrapper">
+          <div class="medallion-frame">
+            <img src="matrimonio.jpg" alt="Jorge y Elizabeth Alejandra">
+          </div>
+        </div>
+
+        <h1 class="script-heading">¡Feliz Cumpleaños, mi amada Lissi!</h1>
+        <div class="sub-dedication">Para Elizabeth Alejandra, la mujer que Dios eligió para caminar a mi lado.</div>
+
+        <div class="letter-body">
+          <p>Hoy, en tu cumpleaños, quise detener el tiempo por un instante para regalarte algo diferente: un pedazo de nuestra propia historia, escrita con el corazón en la mano y con una gratitud que ya no me cabe en el pecho.</p>
+
+          <p>Todo comenzó en <strong>1991</strong>, camino a mis entrenamientos de Tae Kwon Do, cuando nuestras miradas se cruzaron durante aquella siesta. Éramos apenas unos jovencitos llenos de sueños —tú con dieciséis años y yo con veinte—, sin imaginar la obra maestra que Dios estaba empezando a tejer.</p>
+
+          <p>Después de tres años exactos de aquel hermoso noviazgo, aquel <strong>2 de junio de 1994</strong> —tú con diecinueve y un poco, y yo con veintitrés—, nos unimos ante la ley de los hombres y bajo la bendición de nuestro Dios en la iglesia de nuestro barrio.</p>
+
+          <p>Desde entonces, nuestra vida ha sido una prueba viviente de amor, lealtad y fe. Volvimos a esta casa que guarda las raíces de mis abuelos, el cariño de mis tíos y el legado de mis padres, convirtiéndola en nuestro hogar definitivo desde febrero de 2008. Y si algo admiro de ti con toda mi alma, Lissi, es tu entrega sin medida.</p>
+
+          <p>Nunca olvidaré tu valentía cuando nacieron nuestros hijos. Primero llegó <strong>Kamila</strong>, en 1995, que hoy nos llena de orgullo con sus tres títulos, su paso por la UNA y su maestría en Madrid. Luego, en 2002, llegaron nuestros mellizos, <strong>Angie y Axel</strong>, en un nacimiento prematuro y de alto riesgo donde luchamos juntos para que jamás les faltara nada; hoy los vemos florecer, con Angie perfeccionándose en su carrera aduanera y con Axel recién recibido de Licenciado en Ciencias del Deporte, honrando esa sangre futbolera y olimpista que corre por nuestras familias.</p>
+
+          <p>Pero si hay un momento que define tu grandeza como mujer y esposa, fue en 2008. Con tu columna lastimada por el embarazo de los mellizos y llevando a nuestro querido <strong>Alan</strong> en el vientre en medio de un embarazo delicado, jamás te rendiste: subías y bajabas escaleras sin descanso para cuidar y asistir a mi padre hasta su último suspiro en 2006, y luego a mi madre hasta su partida. Ese acto de amor puro quedará grabado en mi memoria por toda la eternidad. Hoy vemos a Alan terminar el colegio y prepararse con fuerza para conquistar su beca, como fruto vivo de aquella fortaleza tuya.</p>
+
+          <p>En este día tan especial también quiero honrar a quienes nos sostuvieron: a mis padres desde el cielo, a mi hermano que siempre dice presente en los momentos difíciles, y de manera muy especial a <strong>mi querida suegra</strong>, que desde que éramos novios me abrió las puertas como a un hijo más y ha sido una madre y abuela ejemplar.</p>
+
+          <p>Gracias por haber recorrido conmigo también el camino de la fe, por aquellos años estudiando la Palabra y teología que transformaron nuestra mirada de la vida y nos hicieron más fuertes. Aunque todavía nos falta recibir en brazos a esos nietos tan esperados que ya viven en nuestra memoria y en nuestras oraciones, sé que lo mejor de nuestra cosecha aún está por llegar.</p>
+
+          <p>Hoy levanto mi mirada al cielo y le doy toda la gloria y la honra a <strong>mi Dios, a Cristo y al Espíritu Santo</strong>, con quienes me conecto cada día en alabanza. No alcanza la vida para agradecer lo infinito de Su gracia sobre nuestra familia, ni el milagro de haber permitido que tú seas mi esposa. Nuestros hijos están profundamente orgullosos de la madre que tienen, y yo soy el hombre más bendecido del mundo por llamarte mía.</p>
+
+          <p><strong>¡Feliz cumpleaños, mi Lissi! Que Dios te colme de salud, paz y alegría hoy y siempre.</strong></p>
+
+          <div class="letter-sign">Con todo mi amor y gratitud eterna,<br>Jorge, tu esposo</div>
+        </div>
+
+      </div>
+
+      <!-- CONTADOR EN VIVO -->
+      <div class="glass-card">
+        <div class="section-title">⏳ Nuestro Tiempo Juntos (Desde 02/06/1994)</div>
+        <div class="timer-grid">
+          <div class="timer-box"><span class="timer-num" id="t-years">32</span><span class="timer-label">Años</span></div>
+          <div class="timer-box"><span class="timer-num" id="t-days">0</span><span class="timer-label">Días</span></div>
+          <div class="timer-box"><span class="timer-num" id="t-hours">0</span><span class="timer-label">Horas</span></div>
+          <div class="timer-box"><span class="timer-num" id="t-mins">0</span><span class="timer-label">Min</span></div>
+          <div class="timer-box"><span class="timer-num" id="t-secs">0</span><span class="timer-label">Seg</span></div>
+        </div>
+      </div>
+
+      <!-- ORÁCULO DEL AMOR -->
+      <div class="glass-card">
+        <div class="section-title">✨ Un Mensaje de Jorge para Ti</div>
+        <div class="oracle-display" id="oracle-text">Toca el botón dorado cuando quieras recordar cuánto te amo y te admiro.</div>
+        <div class="btn-row">
+          <button class="btn-secondary" onclick="newOracleMessage()">💛 Nuevo Mensaje</button>
+          <a class="btn-wa" id="wa-share-btn" href="https://wa.me/" target="_blank" rel="noopener noreferrer">Enviar a Jorge</a>
+        </div>
+      </div>
+
+      <!-- TRIVIA FAMILIAR + CERTIFICADO VIP -->
+      <div class="glass-card">
+        <div class="section-title">🎁 Desbloquea tu Regalo VIP</div>
+        <div id="quiz-container">
+          <div class="quiz-question" id="q-text"></div>
+          <div class="quiz-options" id="q-options"></div>
+        </div>
+
+        <div id="vip-voucher">
+          <div class="voucher-inner">
+            <span class="voucher-corner vc-tl"></span>
+            <span class="voucher-corner vc-tr"></span>
+            <span class="voucher-corner vc-bl"></span>
+            <span class="voucher-corner vc-br"></span>
+            <img class="voucher-family-photo" src="familia.jpeg" alt="Nuestra familia">
+            <div class="voucher-seal">👑</div>
+            <div class="voucher-badge">Diploma de Honor • Pase VIP</div>
+            <div class="voucher-subtitle">Se otorga con todo amor a</div>
+            <div class="voucher-name">Elizabeth Alejandra</div>
+            <p class="voucher-desc">Por ser el pilar inquebrantable de nuestra familia, ejemplo de fe, valentía y amor infinito. Acto seguido, este diploma es válido para el festejo en la casa, con regalos y una cena familiar compartida entre todos, con todos los mimos incluidos.</p>
+            <div class="voucher-divider"></div>
+            <div class="voucher-meta">
+              <div class="voucher-signature-line"></div>
+              <span class="voucher-signature-j" aria-label="Firma J">J</span>
+              Firmado con gratitud eterna por <strong>Jorge, tu esposo</strong><br>
+              WhatsApp: <a class="voucher-whatsapp" href="https://wa.me/595992810329" target="_blank" rel="noopener noreferrer">+595 992 810 329</a><br>
+              Diseño JD Creative Lab
+            </div>
+            <div class="voucher-edition">Edición Especial de Cumpleaños • 2026</div>
+            <button class="btn-open" onclick="downloadVoucher()">📥 Guardar Diploma en mi Celular</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-brand">diseño JD Creative Lab</div>
+    </div>
+  </div>
+
+  <script>
+    const birthdayMusic = document.getElementById('birthday-music');
+    const musicControl = document.getElementById('music-control');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicStatus = document.getElementById('music-status');
+    let musicFadeTimer = null;
+    let musicEnabled = true;
+
+    function setMusicFade(targetVolume, durationMs) {
+      if (musicFadeTimer) clearInterval(musicFadeTimer);
+      const startVolume = birthdayMusic.volume;
+      const startedAt = performance.now();
+
+      musicFadeTimer = setInterval(() => {
+        const progress = Math.min((performance.now() - startedAt) / durationMs, 1);
+        birthdayMusic.volume = startVolume + (targetVolume - startVolume) * progress;
+        if (progress >= 1) {
+          clearInterval(musicFadeTimer);
+          musicFadeTimer = null;
+          if (targetVolume === 0) birthdayMusic.pause();
+        }
+      }, 50);
+    }
+
+    function startMusic() {
+      if (!musicEnabled) return;
+      musicControl.style.display = 'flex';
+      birthdayMusic.volume = 0;
+      birthdayMusic.play().then(() => {
+        setMusicFade(0.55, 1800);
+      }).catch(() => {
+        musicStatus.textContent = 'Toca para activar';
+        musicToggle.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      if (musicEnabled) {
+        musicStatus.textContent = 'Música ON';
+        musicToggle.textContent = '🔊';
+        musicToggle.setAttribute('aria-label', 'Apagar música');
+        musicToggle.setAttribute('aria-pressed', 'true');
+        birthdayMusic.volume = 0;
+        birthdayMusic.play().then(() => {
+          setMusicFade(0.55, 1200);
+        }).catch(() => {
+          musicEnabled = false;
+          musicStatus.textContent = 'Música OFF';
+        });
+      } else {
+        setMusicFade(0, 800);
+        musicStatus.textContent = 'Música OFF';
+        musicToggle.textContent = '🔇';
+        musicToggle.setAttribute('aria-label', 'Encender música');
+        musicToggle.setAttribute('aria-pressed', 'false');
+      }
+    }
+
+    birthdayMusic.addEventListener('timeupdate', () => {
+      if (!Number.isFinite(birthdayMusic.duration) || !musicEnabled) return;
+      const remaining = birthdayMusic.duration - birthdayMusic.currentTime;
+      if (remaining <= 3.5 && remaining > 0 && birthdayMusic.volume > 0.08) {
+        setMusicFade(0, 3500);
+      }
+    });
+
+    birthdayMusic.addEventListener('ended', () => {
+      birthdayMusic.currentTime = 0;
+      birthdayMusic.volume = 0;
+      musicStatus.textContent = 'Música OFF';
+      musicToggle.textContent = '🔇';
+      musicToggle.setAttribute('aria-label', 'Encender música');
+      musicToggle.setAttribute('aria-pressed', 'false');
+      musicEnabled = false;
+    });
+
+    function playCelebrationChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.6);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.12);
+          osc.stop(ctx.currentTime + i * 0.12 + 0.65);
+        });
+      } catch (e) {}
+    }
+
+    function launchConfettiBurst() {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#eab308', '#fde047', '#ffffff', '#38bdf8', '#f43f5e'];
+      confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 }, colors });
+      setTimeout(() => {
+        confetti({ particleCount: 60, angle: 60, spread: 65, origin: { x: 0, y: 0.65 }, colors });
+        confetti({ particleCount: 60, angle: 120, spread: 65, origin: { x: 1, y: 0.65 }, colors });
+      }, 250);
+    }
+
+    function openSurprise() {
+      if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+      playCelebrationChime();
+      launchConfettiBurst();
+      startMusic();
+
+      const env = document.getElementById('envelope-screen');
+      const main = document.getElementById('main-content');
+      env.classList.add('opened');
+      setTimeout(() => {
+        env.style.display = 'none';
+        main.style.display = 'flex';
+      }, 650);
+    }
+
+    const weddingDate = new Date('1994-06-02T18:00:00');
+    function updateTimer() {
+      const now = new Date();
+      let years = now.getFullYear() - weddingDate.getFullYear();
+      const anniversaryThisYear = new Date(weddingDate);
+      anniversaryThisYear.setFullYear(now.getFullYear());
+      if (now < anniversaryThisYear) years--;
+
+      const lastAnniversary = new Date(weddingDate);
+      lastAnniversary.setFullYear(weddingDate.getFullYear() + years);
+      const diffMs = now - lastAnniversary;
+
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+      const secs = Math.floor((diffMs / 1000) % 60);
+
+      document.getElementById('t-years').textContent = years;
+      document.getElementById('t-days').textContent = days;
+      document.getElementById('t-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('t-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('t-secs').textContent = String(secs).padStart(2, '0');
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    const loveMessages = [
+      "Camino a mis entrenamientos de Tae Kwon Do aquel día de 1991, cuando aquella siesta fue el momento en que el destino puso tu mirada en mi vida.",
+      "Más de 32 años de matrimonio y sigo admirando tu fortaleza, tu fe y tu corazón gigante, Lissi.",
+      "Nuestros cuatro hijos —Kamila, Angie, Axel y Alan— son el reflejo vivo de la madre extraordinaria que eres.",
+      "Nunca olvidaré tu entrega cuidando a mis padres con tanto amor: Dios te recompensará al ciento por uno.",
+      "Si volviera a tener veinte años, te volvería a elegir a ti mil veces más sin dudarlo un segundo.",
+      "Gracias por ser mi compañera de oración, de luchas y de victorias. ¡Te amo con toda mi alma!",
+      "Los nietos que tanto esperamos ya tienen a la mejor abuela del mundo preparándoles el camino."
+    ];
+    let lastIdx = -1;
+
+    function newOracleMessage() {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * loveMessages.length);
+      } while (idx === lastIdx);
+      lastIdx = idx;
+      const msg = loveMessages[idx];
+      document.getElementById('oracle-text').textContent = `"${msg}"`;
+      document.getElementById('wa-share-btn').href = `https://wa.me/595992810329?text=${encodeURIComponent('❤️ Acabo de leer esto en mi regalo de cumpleaños: "' + msg + '"')}`;
+    }
+    newOracleMessage();
+
+    const quizData = [
+      {
+        q: "1. ¿En qué año nos conocimos en aquella siesta, camino a mis entrenamientos de Tae Kwon Do?",
+        opts: ["En 1991", "En 1994", "En 1995"],
+        correct: 0
+      },
+      {
+        q: "2. ¿Qué fecha nos casamos ante Dios y la ley en la iglesia de nuestro barrio?",
+        opts: ["30 de diciembre de 1994", "02 de junio de 1994", "15 de agosto de 1993"],
+        correct: 1
+      },
+      {
+        q: "3. ¿Quién es el orgullo más grande que Dios nos regaló juntos?",
+        opts: ["Nuestros 4 hijos: Kamila, Angie, Axel y Alan", "Solo nuestras carreras", "Los viajes"],
+        correct: 0
+      }
+    ];
+    let currentQ = 0;
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      if (currentQ >= quizData.length) {
+        container.style.display = 'none';
+        document.getElementById('vip-voucher').style.display = 'block';
+        launchConfettiBurst();
+        return;
+      }
+      const item = quizData[currentQ];
+      document.getElementById('q-text').textContent = item.q;
+      const optsDiv = document.getElementById('q-options');
+      optsDiv.innerHTML = '';
+      item.opts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.textContent = optText;
+        btn.onclick = () => {
+          if (i === item.correct) {
+            currentQ++;
+            renderQuiz();
+          } else {
+            btn.style.borderColor = '#ef4444';
+            btn.textContent = optText + ' (¡Intenta otra vez, amor!)';
+          }
+        };
+        optsDiv.appendChild(btn);
+      });
+    }
+    renderQuiz();
+
+    function downloadVoucher() {
+      if (typeof html2canvas !== 'function') return;
+      const voucher = document.getElementById('vip-voucher');
+      html2canvas(voucher, { backgroundColor: '#090d16', scale: 2 }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = 'Regalo-VIP-Lissi.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
